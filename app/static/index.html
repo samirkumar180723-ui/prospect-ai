@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProspectAI — B2B prospecting & outreach automation</title>
+  <meta name="description" content="AI-powered B2B sales prospecting: research, qualification, human-reviewed outreach, follow-ups and pipeline analytics." />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🎯</div>
+        <div>
+          <div class="brand-name">ProspectAI</div>
+          <div class="brand-sub">sales prospecting</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#/dashboard" data-nav="dashboard" class="nav-link">
+          <span class="nav-icon">▤</span> Dashboard
+        </a>
+        <a href="#/leads" data-nav="leads" class="nav-link">
+          <span class="nav-icon">☰</span> Leads
+        </a>
+        <a href="#/research" data-nav="research" class="nav-link">
+          <span class="nav-icon">✚</span> Research &amp; Import
+        </a>
+        <a href="#/prompts" data-nav="prompts" class="nav-link">
+          <span class="nav-icon">✦</span> Prompt Library
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="provider-pill" id="provider-pill">
+          <span class="dot"></span><span id="provider-label">checking…</span>
+        </div>
+        <p class="sidebar-note">
+          Every outreach message requires explicit human approval before sending.
+        </p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+        <h1 class="page-title" id="page-title">Dashboard</h1>
+        <a class="btn btn-ghost" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+      </header>
+      <div id="view" class="view"><div class="loading">Loading…</div></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
