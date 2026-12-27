@@ -1,0 +1,160 @@
+{
+  "name": "ProspectAI — Daily Follow-up Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ProspectAI → daily follow-up digest\n\n1. Point `PROSPECTAI_URL` below at your deployment (default http://localhost:8000).\n2. If you set `API_TOKEN` in the backend's .env, add header `X-API-Token` in the HTTP node.\n3. Connect your Slack credentials in the last node (or swap it for Email/Teams).\n4. The workflow fires every day at 08:00 and lists every pending follow-up due within 7 days — overdue items first.\n\nOptional: add a second HTTP node calling `/api/analytics/overview` to append the funnel numbers to the digest.",
+        "height": 320,
+        "width": 380
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, -140]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Every day at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/followups?within_days=7&include_overdue=true",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Fetch due follow-ups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0].json;\nconst rows = Array.isArray(raw) ? raw : (Array.isArray(raw.data) ? raw.data : []);\nif (rows.length === 0) {\n  return [{ json: { skip: true } }];\n}\nconst today = new Date().toISOString().slice(0, 10);\nconst lines = rows\n  .sort((a, b) => (a.due_date < b.due_date ? -1 : 1))\n  .map((r) => {\n    const flag = r.due_date < today ? ':rotating_light: OVERDUE' : ':date: due';\n    return `${flag} ${r.due_date} — *${r.company_name || 'lead ' + r.company_id}* — ${r.title}`;\n  });\nconst digest = `:dart: *ProspectAI follow-up digest* (${rows.length} due within 7 days)\\n` + lines.join('\\n');\nreturn [{ json: { skip: false, digest } }];"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Build digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false"
+              },
+              "id": "cond-skip-1"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Anything due?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "",
+          "mode": "name",
+          "cachedResultName": " #sales"
+        },
+        "text": "={{ $json.digest }}",
+        "otherOptions": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [880, 0],
+      "credentials": {},
+      "webhookId": ""
+    }
+  ],
+  "connections": {
+    "Every day at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Fetch due follow-ups",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch due follow-ups": {
+      "main": [
+        [
+          {
+            "node": "Build digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build digest": {
+      "main": [
+        [
+          {
+            "node": "Anything due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything due?": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
