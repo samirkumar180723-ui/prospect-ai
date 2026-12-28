@@ -4,7 +4,7 @@ An end-to-end system that **researches companies from public information, scores
 
 Built with Python/FastAPI, vanilla JS, SQLite (SQLAlchemy), Streamlit and n8n. Works offline with a deterministic mock LLM (no API key needed for the demo or tests); plug in GPT / GLM / DeepSeek / Ollama via one env var.
 
-[![CI](https://github.com/your-username/prospect-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/prospect-ai/actions)
+[![CI](https://github.com/samirkumar180723-ui/prospect-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/samirkumar180723-ui/prospect-ai/actions)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Tests](https://img.shields.io/badge/tests-38%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -63,7 +63,7 @@ flowchart LR
 ## Quickstart
 
 ```bash
-git clone https://github.com/your-username/prospect-ai
+git clone https://github.com/samirkumar180723-ui/prospect-ai
 cd prospect-ai
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
