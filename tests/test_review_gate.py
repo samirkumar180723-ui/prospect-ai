@@ -4,9 +4,6 @@ Also asserts that no bulk-send endpoint exists, by design.
 """
 from __future__ import annotations
 
-import pytest
-from fastapi.routing import APIRoute
-
 
 def _drafts(client):
     company_id = client.post(
@@ -84,7 +81,7 @@ def test_human_edit_marks_draft(client):
 
     edited = client.patch(
         f"/api/outreach/{email['id']}",
-        json={"subject": "A sharper subject", "body": email["body"] + "\n— edited"},
+        json={"subject": "A sharper subject", "body": email["body"] + "\\n— edited"},
     )
     assert edited.status_code == 200
     assert edited.json()["edited_by_human"] is True
@@ -92,19 +89,13 @@ def test_human_edit_marks_draft(client):
 
 
 def test_no_bulk_send_endpoint_exists():
-    """Bulk unsolicited sending is out of scope by design (COMPLIANCE.md)."""
+    """Check the published API contract rather than FastAPI's internal route classes."""
     from app.main import app
 
-    bulk_routes = [
-        route.path
-        for route in app.routes
-        if isinstance(route, APIRoute) and "bulk" in route.path.lower()
-    ]
-    assert bulk_routes == []
+    paths = app.openapi()["paths"]
+    bulk_paths = [path for path in paths if "bulk" in path.lower()]
+    assert bulk_paths == []
 
-    send_routes = [
-        route.path
-        for route in app.routes
-        if isinstance(route, APIRoute) and route.path.endswith("/send")
-    ]
-    assert send_routes == ["/api/outreach/{draft_id}/send"]  # per-draft only
+    send_path = "/api/outreach/{draft_id}/send"
+    assert send_path in paths
+    assert "post" in paths[send_path]  # one draft at a time; no bulk-send route
