@@ -81,7 +81,7 @@ def test_human_edit_marks_draft(client):
 
     edited = client.patch(
         f"/api/outreach/{email['id']}",
-        json={"subject": "A sharper subject", "body": email["body"] + "\\n— edited"},
+        json={"subject": "A sharper subject", "body": email["body"] + "\n— edited"},
     )
     assert edited.status_code == 200
     assert edited.json()["edited_by_human"] is True
