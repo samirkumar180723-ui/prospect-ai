@@ -1,24 +1,6 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
 .venv/
-venv/
-
-# Environment / secrets
+__pycache__/
+*.pyc
 .env
-
-# Runtime data
-data/*.db
-data/*.sqlite*
-
-# Tools
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Editors / OS
-.vscode/
-.idea/
-.DS_Store
+*.db
+*.sqlite
